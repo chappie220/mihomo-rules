@@ -1,0 +1,232 @@
+# 3x-ui / Mihomo 全局路由规则：压缩与游戏平台合并版
+# 用法：上传到固定 HTTPS 地址，填入 3x-ui「全局路由规则」。
+# 仅含 proxy-groups / rule-providers / rules；节点仍由面板注入。
+# Steam、Epic、EA、育碧、战网、Riot、R星、主机平台与其他游戏共用「🎮 游戏平台」。
+# 国服游戏、国内/海外游戏下载、Discord、Twitch 仍可独立选择。
+# 使用 YAML 锚点复用公共字段；原规则顺序、no-resolve、下载地址与更新周期保留。
+# 适用内核沿用原配置要求：Mihomo >= 1.19.0；DNS / 嗅探仍由客户端配置。
+# 注意：规则集请求仍指定 DIRECT，是否可下载取决于客户端网络。
+
+proxy-groups:
+  - &node {name: 🚀 节点选择, type: select, proxies: [♻️ 自动选择, 🔯 故障转移, DIRECT], include-all: true, exclude-filter: &exclude "(?i)剩余|到期|流量|官网|套餐|重置|Expire|Traffic|Reset"}
+  - {name: ♻️ 自动选择, type: url-test, <<: &probe {url: "https://www.gstatic.com/generate_204", interval: 300, lazy: true, timeout: 3000, include-all: true, exclude-filter: *exclude}, tolerance: 50}
+  - {name: 🔯 故障转移, type: fallback, <<: *probe}
+  - &reject {name: 🛑 广告拦截, type: select, proxies: [REJECT, DIRECT]}
+  - {<<: *reject, name: 🛡️ 隐私防护}
+  - &direct {<<: *node, name: 🎯 全球直连, proxies: [DIRECT, 🚀 节点选择, ♻️ 自动选择, 🔯 故障转移]}
+  - {<<: *direct, name: 🀄 国服游戏}
+  - {<<: *direct, name: 📥 国内游戏下载}
+  - {<<: *direct, name: 📥 海外游戏下载}
+  - &proxied {<<: *node, name: 🎮 游戏平台, proxies: [🚀 节点选择, ♻️ 自动选择, 🔯 故障转移, DIRECT]}
+  - {<<: *proxied, name: 💬 Discord}
+  - {<<: *proxied, name: 📺 Twitch}
+  - {<<: *proxied, name: 🤖 AI 服务}
+  - {<<: *proxied, name: 📹 YouTube}
+  - {<<: *proxied, name: 🎥 Netflix}
+  - {<<: *proxied, name: 🐭 Disney+}
+  - {<<: *proxied, name: 🎵 Spotify}
+  - {<<: *proxied, name: 🎶 TikTok}
+  - {<<: *proxied, name: 📺 巴哈姆特}
+  - {<<: *proxied, name: 📺 哔哩哔哩港澳台}
+  - {<<: *proxied, name: 🌍 国外媒体}
+  - {<<: *proxied, name: 📲 Telegram}
+  - {<<: *proxied, name: 💬 社交媒体}
+  - {<<: *proxied, name: 👨‍💻 开发者}
+  - {<<: *proxied, name: 💳 PayPal}
+  - {<<: *proxied, name: 💰 加密货币}
+  - {<<: *direct, name: 📶 测速}
+  - {<<: *proxied, name: 📢 谷歌FCM}
+  - {<<: *proxied, name: 🇬 谷歌服务}
+  - {<<: *direct, name: Ⓜ️ 微软服务}
+  - {<<: *direct, name: 🍎 苹果服务}
+  - {<<: *proxied, name: 🐟 漏网之鱼}
+
+rule-providers:
+  AdvertisingLite: &http {type: http, behavior: domain, format: yaml, interval: 86400, proxy: DIRECT, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AdvertisingLite/AdvertisingLite_Domain.yaml", path: ./ruleset/AdvertisingLite.yaml}
+  BlockHttpDNS: &classical {<<: *http, behavior: classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/BlockHttpDNS/BlockHttpDNS.yaml", path: ./ruleset/BlockHttpDNS.yaml}
+  Hijacking: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Hijacking/Hijacking.yaml", path: ./ruleset/Hijacking.yaml}
+  Download: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Download/Download.yaml", path: ./ruleset/Download.yaml}
+  PrivateTracker: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/PrivateTracker/PrivateTracker.yaml", path: ./ruleset/PrivateTracker.yaml}
+  SystemOTA: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/SystemOTA/SystemOTA.yaml", path: ./ruleset/SystemOTA.yaml}
+  NTPService: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/NTPService/NTPService.yaml", path: ./ruleset/NTPService.yaml}
+  GameDownloadCN: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Game/GameDownloadCN/GameDownloadCN.yaml", path: ./ruleset/GameDownloadCN.yaml}
+  SteamCN: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/SteamCN/SteamCN.yaml", path: ./ruleset/SteamCN.yaml}
+  GameDownload: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Game/GameDownload/GameDownload.yaml", path: ./ruleset/GameDownload.yaml}
+  Steam: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Steam/Steam.yaml", path: ./ruleset/Steam.yaml}
+  Epic: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Epic/Epic.yaml", path: ./ruleset/Epic.yaml}
+  EA: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/EA/EA.yaml", path: ./ruleset/EA.yaml}
+  Origin: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Origin/Origin.yaml", path: ./ruleset/Origin.yaml}
+  UBI: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/UBI/UBI.yaml", path: ./ruleset/UBI.yaml}
+  Ubisoft: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Ubisoft/Ubisoft.yaml", path: ./ruleset/Ubisoft.yaml}
+  Blizzard: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Blizzard/Blizzard.yaml", path: ./ruleset/Blizzard.yaml}
+  Battle: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Battle/Battle.yaml", path: ./ruleset/Battle.yaml}
+  Riot: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Riot/Riot.yaml", path: ./ruleset/Riot.yaml}
+  Rockstar: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Rockstar/Rockstar.yaml", path: ./ruleset/Rockstar.yaml}
+  PlayStation: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/PlayStation/PlayStation.yaml", path: ./ruleset/PlayStation.yaml}
+  Xbox: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Xbox/Xbox.yaml", path: ./ruleset/Xbox.yaml}
+  Nintendo: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Nintendo/Nintendo.yaml", path: ./ruleset/Nintendo.yaml}
+  Discord: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Discord/Discord.yaml", path: ./ruleset/Discord.yaml}
+  Twitch: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Twitch/Twitch.yaml", path: ./ruleset/Twitch.yaml}
+  Gog: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Gog/Gog.yaml", path: ./ruleset/Gog.yaml}
+  2KGames: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/2KGames/2KGames.yaml", path: ./ruleset/2KGames.yaml}
+  Supercell: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Supercell/Supercell.yaml", path: ./ruleset/Supercell.yaml}
+  Garena: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Garena/Garena.yaml", path: ./ruleset/Garena.yaml}
+  HoYoverse: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/HoYoverse/HoYoverse.yaml", path: ./ruleset/HoYoverse.yaml}
+  Roblox: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Game/Roblox/Roblox.yaml", path: ./ruleset/Roblox.yaml}
+  Nikke: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Game/Nikke/Nikke.yaml", path: ./ruleset/Nikke.yaml}
+  Game: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Game/Game.yaml", path: ./ruleset/Game.yaml}
+  OpenAI: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/OpenAI/OpenAI.yaml", path: ./ruleset/OpenAI.yaml}
+  Claude: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Claude/Claude.yaml", path: ./ruleset/Claude.yaml}
+  Anthropic: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Anthropic/Anthropic.yaml", path: ./ruleset/Anthropic.yaml}
+  Gemini: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Gemini/Gemini.yaml", path: ./ruleset/Gemini.yaml}
+  BardAI: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/BardAI/BardAI.yaml", path: ./ruleset/BardAI.yaml}
+  Copilot: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Copilot/Copilot.yaml", path: ./ruleset/Copilot.yaml}
+  YouTubeMusic: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml", path: ./ruleset/YouTubeMusic.yaml}
+  YouTube: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/YouTube/YouTube.yaml", path: ./ruleset/YouTube.yaml}
+  Netflix: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Netflix/Netflix_Classical.yaml", path: ./ruleset/Netflix.yaml}
+  Disney: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Disney/Disney.yaml", path: ./ruleset/Disney.yaml}
+  Spotify: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Spotify/Spotify.yaml", path: ./ruleset/Spotify.yaml}
+  TikTok: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/TikTok/TikTok.yaml", path: ./ruleset/TikTok.yaml}
+  Bahamut: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Bahamut/Bahamut.yaml", path: ./ruleset/Bahamut.yaml}
+  BiliBiliIntl: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/BiliBiliIntl/BiliBiliIntl.yaml", path: ./ruleset/BiliBiliIntl.yaml}
+  HBO: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/HBO/HBO.yaml", path: ./ruleset/HBO.yaml}
+  PrimeVideo: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/PrimeVideo/PrimeVideo.yaml", path: ./ruleset/PrimeVideo.yaml}
+  GlobalMedia: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GlobalMedia/GlobalMedia_Classical.yaml", path: ./ruleset/GlobalMedia.yaml}
+  Telegram: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Telegram/Telegram.yaml", path: ./ruleset/Telegram.yaml}
+  Twitter: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Twitter/Twitter.yaml", path: ./ruleset/Twitter.yaml}
+  Facebook: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Facebook/Facebook.yaml", path: ./ruleset/Facebook.yaml}
+  Instagram: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Instagram/Instagram.yaml", path: ./ruleset/Instagram.yaml}
+  Threads: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Threads/Threads.yaml", path: ./ruleset/Threads.yaml}
+  Whatsapp: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Whatsapp/Whatsapp.yaml", path: ./ruleset/Whatsapp.yaml}
+  Line: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Line/Line.yaml", path: ./ruleset/Line.yaml}
+  Reddit: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Reddit/Reddit.yaml", path: ./ruleset/Reddit.yaml}
+  GitHub: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GitHub/GitHub.yaml", path: ./ruleset/GitHub.yaml}
+  GitLab: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GitLab/GitLab.yaml", path: ./ruleset/GitLab.yaml}
+  Docker: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Docker/Docker.yaml", path: ./ruleset/Docker.yaml}
+  Npmjs: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Npmjs/Npmjs.yaml", path: ./ruleset/Npmjs.yaml}
+  Python: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Python/Python.yaml", path: ./ruleset/Python.yaml}
+  Developer: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Developer/Developer.yaml", path: ./ruleset/Developer.yaml}
+  PayPal: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/PayPal/PayPal.yaml", path: ./ruleset/PayPal.yaml}
+  Binance: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Binance/Binance.yaml", path: ./ruleset/Binance.yaml}
+  OKX: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/OKX/OKX.yaml", path: ./ruleset/OKX.yaml}
+  Crypto: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Crypto/Crypto.yaml", path: ./ruleset/Crypto.yaml}
+  Speedtest: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Speedtest/Speedtest.yaml", path: ./ruleset/Speedtest.yaml}
+  GoogleFCM: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GoogleFCM/GoogleFCM.yaml", path: ./ruleset/GoogleFCM.yaml}
+  Google: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Google/Google.yaml", path: ./ruleset/Google.yaml}
+  OneDrive: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/OneDrive/OneDrive.yaml", path: ./ruleset/OneDrive.yaml}
+  Microsoft: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Microsoft/Microsoft.yaml", path: ./ruleset/Microsoft.yaml}
+  AppleProxy: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleProxy/AppleProxy.yaml", path: ./ruleset/AppleProxy.yaml}
+  iCloud: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/iCloud/iCloud.yaml", path: ./ruleset/iCloud.yaml}
+  Apple: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Apple/Apple_Classical.yaml", path: ./ruleset/Apple.yaml}
+  Direct: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Direct/Direct.yaml", path: ./ruleset/Direct.yaml}
+  ChinaMax_Domain: {<<: *http, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/ChinaMax/ChinaMax_Domain.yaml", path: ./ruleset/ChinaMax_Domain.yaml}
+  Global: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Global/Global_Classical.yaml", path: ./ruleset/Global.yaml}
+  ChinaMax_IP: {<<: *classical, behavior: ipcidr, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/ChinaMax/ChinaMax_IP.yaml", path: ./ruleset/ChinaMax_IP.yaml}
+  Lan: {<<: *classical, url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Lan/Lan.yaml", path: ./ruleset/Lan.yaml}
+
+# 自上而下匹配；通用 Game 规则仍在 Discord / Twitch 之后。
+rules:
+  - AND,((PROCESS-NAME,srcds_console_win64.exe),(DOMAIN-SUFFIX,steamserver.net)),🎮 游戏平台
+  - RULE-SET,Lan,DIRECT,no-resolve
+  - RULE-SET,AdvertisingLite,🛑 广告拦截
+  - RULE-SET,BlockHttpDNS,🛡️ 隐私防护,no-resolve
+  - RULE-SET,Hijacking,🛡️ 隐私防护,no-resolve
+  - RULE-SET,Download,🎯 全球直连,no-resolve
+  - RULE-SET,PrivateTracker,🎯 全球直连,no-resolve
+  - RULE-SET,SystemOTA,🎯 全球直连,no-resolve
+  - RULE-SET,NTPService,🎯 全球直连,no-resolve
+  - DOMAIN-SUFFIX,battlenet.com.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,blizzard.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,blizzardgames.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,blzstatic.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,bnet.163.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,nosdn.127.net,🀄 国服游戏
+  - DOMAIN-SUFFIX,wmsj.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,wmsjsteam.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,xboxlive.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,ubionline.com.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,mihoyo.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,miyoushe.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,qq.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,gtimg.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,game.163.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,netease.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,taptap.cn,🀄 国服游戏
+  - DOMAIN-SUFFIX,4399.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,wanmei.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,hypergryph.com,🀄 国服游戏
+  - DOMAIN-SUFFIX,kurogame.com,🀄 国服游戏
+  - RULE-SET,GameDownloadCN,📥 国内游戏下载,no-resolve
+  - RULE-SET,SteamCN,📥 国内游戏下载,no-resolve
+  - RULE-SET,GameDownload,📥 海外游戏下载,no-resolve
+  - RULE-SET,Steam,🎮 游戏平台,no-resolve
+  - RULE-SET,Epic,🎮 游戏平台,no-resolve
+  - RULE-SET,EA,🎮 游戏平台,no-resolve
+  - RULE-SET,Origin,🎮 游戏平台,no-resolve
+  - RULE-SET,UBI,🎮 游戏平台,no-resolve
+  - RULE-SET,Ubisoft,🎮 游戏平台,no-resolve
+  - RULE-SET,Blizzard,🎮 游戏平台,no-resolve
+  - RULE-SET,Battle,🎮 游戏平台,no-resolve
+  - RULE-SET,Riot,🎮 游戏平台,no-resolve
+  - RULE-SET,Rockstar,🎮 游戏平台,no-resolve
+  - RULE-SET,PlayStation,🎮 游戏平台,no-resolve
+  - RULE-SET,Xbox,🎮 游戏平台,no-resolve
+  - RULE-SET,Nintendo,🎮 游戏平台,no-resolve
+  - RULE-SET,Discord,💬 Discord,no-resolve
+  - RULE-SET,Twitch,📺 Twitch,no-resolve
+  - RULE-SET,Gog,🎮 游戏平台,no-resolve
+  - RULE-SET,2KGames,🎮 游戏平台,no-resolve
+  - RULE-SET,Supercell,🎮 游戏平台,no-resolve
+  - RULE-SET,Garena,🎮 游戏平台,no-resolve
+  - RULE-SET,HoYoverse,🎮 游戏平台,no-resolve
+  - RULE-SET,Roblox,🎮 游戏平台,no-resolve
+  - RULE-SET,Nikke,🎮 游戏平台,no-resolve
+  - RULE-SET,Game,🎮 游戏平台,no-resolve
+  - RULE-SET,OpenAI,🤖 AI 服务,no-resolve
+  - RULE-SET,Claude,🤖 AI 服务,no-resolve
+  - RULE-SET,Anthropic,🤖 AI 服务,no-resolve
+  - RULE-SET,Gemini,🤖 AI 服务,no-resolve
+  - RULE-SET,BardAI,🤖 AI 服务,no-resolve
+  - RULE-SET,Copilot,🤖 AI 服务,no-resolve
+  - RULE-SET,YouTubeMusic,📹 YouTube,no-resolve
+  - RULE-SET,YouTube,📹 YouTube,no-resolve
+  - RULE-SET,Netflix,🎥 Netflix,no-resolve
+  - RULE-SET,Disney,🐭 Disney+,no-resolve
+  - RULE-SET,Spotify,🎵 Spotify,no-resolve
+  - RULE-SET,TikTok,🎶 TikTok,no-resolve
+  - RULE-SET,Bahamut,📺 巴哈姆特,no-resolve
+  - RULE-SET,BiliBiliIntl,📺 哔哩哔哩港澳台,no-resolve
+  - RULE-SET,HBO,🌍 国外媒体,no-resolve
+  - RULE-SET,PrimeVideo,🌍 国外媒体,no-resolve
+  - RULE-SET,GlobalMedia,🌍 国外媒体,no-resolve
+  - RULE-SET,Telegram,📲 Telegram,no-resolve
+  - RULE-SET,Twitter,💬 社交媒体,no-resolve
+  - RULE-SET,Facebook,💬 社交媒体,no-resolve
+  - RULE-SET,Instagram,💬 社交媒体,no-resolve
+  - RULE-SET,Threads,💬 社交媒体,no-resolve
+  - RULE-SET,Whatsapp,💬 社交媒体,no-resolve
+  - RULE-SET,Line,💬 社交媒体,no-resolve
+  - RULE-SET,Reddit,💬 社交媒体,no-resolve
+  - RULE-SET,GitHub,👨‍💻 开发者,no-resolve
+  - RULE-SET,GitLab,👨‍💻 开发者,no-resolve
+  - RULE-SET,Docker,👨‍💻 开发者,no-resolve
+  - RULE-SET,Npmjs,👨‍💻 开发者,no-resolve
+  - RULE-SET,Python,👨‍💻 开发者,no-resolve
+  - RULE-SET,Developer,👨‍💻 开发者,no-resolve
+  - RULE-SET,PayPal,💳 PayPal,no-resolve
+  - RULE-SET,Binance,💰 加密货币,no-resolve
+  - RULE-SET,OKX,💰 加密货币,no-resolve
+  - RULE-SET,Crypto,💰 加密货币,no-resolve
+  - RULE-SET,Speedtest,📶 测速,no-resolve
+  - RULE-SET,GoogleFCM,📢 谷歌FCM,no-resolve
+  - RULE-SET,Google,🇬 谷歌服务,no-resolve
+  - RULE-SET,OneDrive,Ⓜ️ 微软服务,no-resolve
+  - RULE-SET,Microsoft,Ⓜ️ 微软服务,no-resolve
+  - RULE-SET,AppleProxy,🍎 苹果服务,no-resolve
+  - RULE-SET,iCloud,🍎 苹果服务,no-resolve
+  - RULE-SET,Apple,🍎 苹果服务,no-resolve
+  - RULE-SET,Direct,🎯 全球直连,no-resolve
+  - RULE-SET,ChinaMax_Domain,🎯 全球直连
+  - RULE-SET,Global,🚀 节点选择,no-resolve
+  - RULE-SET,ChinaMax_IP,🎯 全球直连
+  - MATCH,🐟 漏网之鱼
