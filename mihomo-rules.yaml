@@ -126,8 +126,11 @@ rule-providers:
 
 # 自上而下匹配；通用 Game 规则仍在 Discord / Twitch 之后。
 rules:
-  - DOMAIN-SUFFIX,textnow.com,🚀 节点选择
+  - DOMAIN-KEYWORD,textnow,🚀 节点选择
   - DOMAIN-SUFFIX,enflick.com,🚀 节点选择
+  - DOMAIN-SUFFIX,enflick.net,🚀 节点选择
+  - DOMAIN-SUFFIX,touchmobile.me,🚀 节点选择
+  - DOMAIN-SUFFIX,touchmobile.com,🚀 节点选择
   - AND,((PROCESS-NAME,srcds_console_win64.exe),(DOMAIN-SUFFIX,steamserver.net)),🎮 游戏平台
   - RULE-SET,Lan,DIRECT,no-resolve
   - RULE-SET,AdvertisingLite,🛑 广告拦截
