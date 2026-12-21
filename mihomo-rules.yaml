@@ -131,6 +131,14 @@ rules:
   - DOMAIN-SUFFIX,enflick.net,🚀 节点选择
   - DOMAIN-SUFFIX,touchmobile.me,🚀 节点选择
   - DOMAIN-SUFFIX,touchmobile.com,🚀 节点选择
+  - DOMAIN-SUFFIX,cloudfront.net,🚀 节点选择
+  - DOMAIN-SUFFIX,akamaihd.net,🚀 节点选择
+  - DOMAIN-SUFFIX,akamaized.net,🚀 节点选择
+  - DOMAIN-SUFFIX,fastly.net,🚀 节点选择
+  - DOMAIN-SUFFIX,px-cloud.net,🚀 节点选择
+  - DOMAIN-SUFFIX,px-cdn.net,🚀 节点选择
+  - DOMAIN-SUFFIX,firebaseio.com,🚀 节点选择
+  - DOMAIN-SUFFIX,sentry.io,🚀 节点选择
   - AND,((PROCESS-NAME,srcds_console_win64.exe),(DOMAIN-SUFFIX,steamserver.net)),🎮 游戏平台
   - RULE-SET,Lan,DIRECT,no-resolve
   - RULE-SET,AdvertisingLite,🛑 广告拦截
